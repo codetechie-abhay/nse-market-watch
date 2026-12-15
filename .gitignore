@@ -1,0 +1,21 @@
+# Python / FastAPI
+backend/.venv/
+backend/__pycache__/
+backend/app/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+backend/.env
+backend/data/
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.production.local
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

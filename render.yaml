@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: nse-market-watch-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: CACHE_TTL_SECONDS
+        value: "30"
+      - key: HISTORICAL_REFRESH_CONCURRENCY
+        value: "8"

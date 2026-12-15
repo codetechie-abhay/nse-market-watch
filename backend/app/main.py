@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel
 
 from app.config import get_active_token, set_runtime_token, settings
@@ -72,6 +72,44 @@ def _handle_upstox_error(exc: Exception) -> None:
     if isinstance(exc, UpstoxAPIError):
         raise HTTPException(status_code=502, detail=str(exc))
     raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.get("/", response_class=HTMLResponse)
+async def root() -> str:
+    session = get_market_session_info()
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NSE Market Watch API</title>
+  <style>
+    body {{ font-family: system-ui, -apple-system, sans-serif; background:#f5f6fa; color:#182032; margin:0; padding:32px 16px; }}
+    .card {{ max-width:640px; margin:0 auto; background:#fff; border:1px solid #e2e6f0; border-radius:12px; padding:24px 28px; box-shadow:0 2px 10px rgba(16,24,40,.06); }}
+    h1 {{ margin:0 0 6px; color:#19154a; font-size:22px; }}
+    .badge {{ display:inline-block; background:#e7f6ee; color:#0a8748; font-weight:600; font-size:12px; padding:4px 10px; border-radius:999px; margin-bottom:14px; }}
+    ul {{ padding-left:18px; line-height:1.9; }}
+    a {{ color:#164ea6; font-weight:600; text-decoration:none; }}
+    a:hover {{ text-decoration:underline; }}
+    code {{ background:#f1f4fc; padding:2px 6px; border-radius:4px; font-size:12.5px; }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">API Live • {session["market_status"]}</span>
+    <h1>NSE Market Watch — Backend API</h1>
+    <p style="color:#5d677a;font-size:14px;">As on {session["as_on"]}. Yeh backend FastAPI server hai; visual dashboard UI ke liye <code>frontend</code> ko Vercel par deploy karke <code>VITE_API_BASE_URL</code> is URL par point karein.</p>
+    <ul>
+      <li><a href="/docs">/docs</a> — Interactive Swagger API Docs</li>
+      <li><a href="/api/health">/api/health</a> — Health &amp; NSE Instrument Counts</li>
+      <li><a href="/api/pre-open?category=FO">/api/pre-open?category=FO</a> — Pre-Open Market JSON</li>
+      <li><a href="/api/advances-declines?universe_scope=ALL&tab=ADVANCE">/api/advances-declines</a> — Advances / Declines JSON</li>
+      <li><a href="/api/volume-gainers?scope=FO">/api/volume-gainers?scope=FO</a> — Volume Gainers &amp; Spurts JSON</li>
+      <li><a href="/api/fno-stocks?underlying_type=ALL">/api/fno-stocks</a> — List of F&amp;O Stocks JSON</li>
+    </ul>
+  </div>
+</body>
+</html>"""
 
 
 @app.get("/api/health")
